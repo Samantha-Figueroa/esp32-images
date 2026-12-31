@@ -40,13 +40,26 @@
         }
 
         s.innerText = "Uploading to cloud...";
-        let fd = new FormData();
-        fd.append("file", new Blob([out], { type: "application/octet-stream" }), "frame.bin");
-
-        fetch("https://ntfy.sh" + TOPIC, {
-          method: "POST",
-          body: fd
-        })
+      fetch("https://ntfy.sh" + TOPIC, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "Filename": "frame.bin",
+          "Title": "ESP32 Screen Update"
+        },
+        body: out
+      })
+      .then(async r => {
+        if (r.ok) {
+          s.innerText = "Sent! Screen will update shortly.";
+        } else {
+          s.innerText = "Server error: " + r.status + " " + await r.text();
+        }
+      })
+      .catch(e => {
+        s.innerText = "Network error: " + e.message;
+      });
+      
         .then(r => r.ok ? s.innerText = "Sent! Screen will update in ~3s." : s.innerText = "Error: " + r.status)
         .catch(e => s.innerText = "Failed: " + e.message);
       };
