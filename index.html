@@ -7,6 +7,7 @@
     body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:30px}
     input,button{font-size:18px;margin:15px;padding:12px 20px;border-radius:8px}
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </head>
 <body>
   <h3>Send Photo to ESP32</h3>
@@ -15,16 +16,20 @@
   <p id="s"></p>
 
   <script>
-    const TOPIC = "esp32-s3-screen-94821"; // <-- Must match TOPIC in main.cpp
+    const TOPIC = "esp32-s3-screen-94821"; // Must match main.cpp
+    const s = document.getElementById('s');
+    const client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+
+    client.on("connect", () => s.innerText = "Connected");
+    client.on("error", e => s.innerText = "Error: " + e.message);
 
     function send() {
       let file = document.getElementById('f').files[0];
       if (!file) return;
-      let s = document.getElementById('s');
-      s.innerText = "Preparing 240x240 image...";
+      if (!client.connected) { s.innerText = "Still connecting..."; return; }
 
       let img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         let c = document.createElement('canvas');
         c.width = 240; c.height = 240;
         let ctx = c.getContext('2d');
@@ -39,14 +44,14 @@
           out[j + 1] = (rgb565 >> 8) & 0xFF;
         }
 
-        s.innerText = "Uploading to cloud...";
-        fetch("https://ntfy.sh/" + TOPIC, { // CHANGED: added slash
-          method: "PUT",
-          headers: { "Filename": "frame.bin" },
-          body: out
-        })
-        .then(r => r.ok ? s.innerText = "Sent! Screen will update in ~10s." : s.innerText = "Error: " + r.status)
-        .catch(e => s.innerText = "Failed: " + e);
+        // Send 24 strips of 10 rows each
+        for (let y = 0; y < 240; y += 10) {
+          s.innerText = "Sending " + Math.round(y / 2.4) + "%";
+          let strip = out.slice(y * 480, (y + 10) * 480);
+          await client.publishAsync(TOPIC + "/" + y, strip, { qos: 1 });
+          await new Promise(r => setTimeout(r, 50));
+        }
+        s.innerText = "Sent!";
       };
       img.src = URL.createObjectURL(file);
     }
