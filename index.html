@@ -1,5 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ESP32 Screen</title>
+  <style>
+    body{font-family:sans-serif;text-align:center;background:#111;color:#fff;padding:30px}
+    input,button{font-size:18px;margin:15px;padding:12px 20px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <h3>Send Photo to ESP32</h3>
+  <input type="file" id="f" accept="image/*"><br>
+  <button onclick="send()">Send to Screen</button>
+  <p id="s"></p>
+
   <script>
-    const TOPIC = "/esp32-s3-screen-94821"; // Leading slash included!
+    const TOPIC = "/esp32-s3-screen-94821";
 
     function send() {
       let file = document.getElementById('f').files[0];
@@ -37,3 +53,5 @@
       img.src = URL.createObjectURL(file);
     }
   </script>
+</body>
+</html>
