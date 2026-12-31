@@ -1,4 +1,3 @@
-@@ -0,0 +1,55 @@
 <!DOCTYPE html>
 <html>
 <head>
@@ -41,12 +40,12 @@
         }
 
         s.innerText = "Uploading to cloud...";
-        fetch("https://ntfy.sh/" + TOPIC, {
+        fetch("https://ntfy.sh/" + TOPIC, { // CHANGED: added slash
           method: "PUT",
           headers: { "Filename": "frame.bin" },
           body: out
         })
-        .then(r => r.ok ? s.innerText = "Sent! Screen will update in ~3s." : s.innerText = "Error: " + r.status)
+        .then(r => r.ok ? s.innerText = "Sent! Screen will update in ~10s." : s.innerText = "Error: " + r.status)
         .catch(e => s.innerText = "Failed: " + e);
       };
       img.src = URL.createObjectURL(file);
